@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>shreekandhantraders</title>
-  <meta name="description" content="Official website of shreekandhantraders. Reliable, scalable trading solutions tailored to help your business grow." />
+  <title>shreekandhantraders — Wholesale Cement &amp; Construction Materials</title>
+  <meta name="description" content="Official website of shreekandhantraders. Bulk wholesale supply of UltraTech Cement, Maha Cement, and Priya Cement (50 kg bags). Contact for best bulk pricing." />
   <meta name="robots" content="index, follow" />
 
   <!-- Open Graph / Social -->
-  <meta property="og:title" content="shreekandhantraders" />
-  <meta property="og:description" content="Official website of shreekandhantraders. Reliable, scalable trading solutions tailored to help your business grow." />
+  <meta property="og:title" content="shreekandhantraders — Wholesale Cement &amp; Construction Materials" />
+  <meta property="og:description" content="Bulk wholesale cement supply: UltraTech Cement, Maha Cement, and Priya Cement. Minimum order 50 bags. Contact for pricing." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://shreekandhantraders.onrender.com/" />
 
   <!-- GOOGLE-SITE-VERIFICATION: Paste your Google Search Console meta tag below -->
 
   <link rel="canonical" href="https://shreekandhantraders.onrender.com/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 
   <!-- Structured Data (JSON-LD) for Google Search -->
@@ -25,71 +28,163 @@
     "@type": "Organization",
     "name": "shreekandhantraders",
     "url": "https://shreekandhantraders.onrender.com/",
-    "description": "Official website of shreekandhantraders."
+    "email": "shreekandhantraders1@gmail.com",
+    "telephone": "+919677929751",
+    "description": "Wholesale cement supplier offering UltraTech Cement, Maha Cement, and Priya Cement for bulk orders."
   }
   </script>
 </head>
 <body>
+  <div id="test-banner" class="test-banner" role="status"></div>
+
   <header class="site-header">
-    <div class="container nav">
-      <a class="brand" href="#">shreekandhantraders</a>
-      <nav aria-label="Primary">
-        <a href="#about">About</a>
-        <a href="#services">Services</a>
+    <div class="container nav-bar">
+      <a class="brand-group" href="#">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 7h12l1 13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"/>
+            <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+            <line x1="9" y1="13" x2="15" y2="13"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">shreekandhan<span class="accent">traders</span></span>
+          <span class="brand-tagline">WHOLESALE CONSTRUCTION MATERIALS</span>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#materials">Cement Brands</a>
         <a href="#contact">Contact</a>
+        <button type="button" class="nav-cta" data-open-quote="">Request Quote</button>
       </nav>
     </div>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="container">
-        <h1>Welcome to shreekandhantraders</h1>
-        <p class="lead">Delivering dependable, high-impact solutions built for modern businesses.</p>
-        <a class="btn" href="#contact">Get in Touch</a>
+    <!-- Hero Banner (Dynamic content rendered by app.js from catalog.js) -->
+    <section class="hero" aria-label="Bulk Cement Supply">
+      <div class="container hero-grid">
+        <div class="hero-promo">
+          <div class="hero-seal-wrap">
+            <div class="seal-badge" aria-hidden="true">
+              <span id="seal-top" class="seal-top">BEST PRICE</span>
+              <span id="seal-ribbon" class="seal-ribbon">ON BULK</span>
+              <span id="seal-bottom" class="seal-bottom">ORDERS</span>
+            </div>
+          </div>
+
+          <span id="hero-eyebrow" class="hero-eyebrow">BULK WHOLESALE SUPPLY</span>
+          <h1 class="hero-title">
+            <span id="hero-title-top" class="hero-title-top">SPECIAL</span>
+            <span id="hero-title-accent" class="hero-title-accent">BULK PRICING</span>
+          </h1>
+          <div class="hero-title-divider" aria-hidden="true"><span></span></div>
+
+          <p id="hero-lead" class="hero-lead">
+            Buy <span class="highlight">50+ Bags</span> of <span class="highlight">Premium Cement</span> at wholesale rates tailored to your order.
+          </p>
+
+          <div>
+            <div class="price-banner">
+              <div id="price-side-label" class="price-side-label">PRICE</div>
+              <div id="price-main" class="price-main">Contact for Price</div>
+              <div id="price-sub" class="price-sub">DISCLOSED ON CALL</div>
+            </div>
+            <div>
+              <span id="min-order-badge" class="min-order-strip">MINIMUM ORDER: 50 BAGS</span>
+            </div>
+          </div>
+
+          <div id="hero-highlights" class="hero-highlights"></div>
+        </div>
+
+        <div id="bags-stage" class="bags-stage" aria-label="Available Cement Brands"></div>
       </div>
     </section>
 
-    <section id="about" class="section">
-      <div class="container">
-        <h2>About Us</h2>
-        <p>shreekandhantraders is focused on solving real business problems with clarity, speed, and quality. Replace this section with your company story, mission, and core values.</p>
-      </div>
+    <!-- Bottom Orange Action Strip -->
+    <section class="promo-bar" aria-label="Bulk Order Support Bar">
+      <div id="promo-bar-inner" class="container promo-bar-inner"></div>
     </section>
 
-    <section id="services" class="section alt">
+    <!-- Dynamic Materials Catalog -->
+    <section id="materials" class="section section-white">
       <div class="container">
-        <h2>Our Services</h2>
-        <div class="grid">
-          <article class="card">
-            <h3>Service One</h3>
-            <p>Brief description of your first core service or product offering.</p>
-          </article>
-          <article class="card">
-            <h3>Service Two</h3>
-            <p>Brief description of your second core service or product offering.</p>
-          </article>
-          <article class="card">
-            <h3>Service Three</h3>
-            <p>Brief description of your third core service or product offering.</p>
-          </article>
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Product Catalog</div>
+            <h2 class="section-title">Available Cement Brands</h2>
+            <p class="section-subtitle">
+              Genuine 50 kg bags supplied for bulk requirements. Click any brand to enquire — prices are shared directly on contact.
+            </p>
+          </div>
+          <div id="filter-tabs" class="filter-tabs" role="tablist" aria-label="Filter materials"></div>
+        </div>
+
+        <div id="catalog-grid" class="catalog-grid">
+          <noscript>
+            <p>Available brands at shreekandhantraders: Priya Cement (50 kg), UltraTech Cement (50 kg), and Maha Cement (50 kg). Minimum order 50 bags. Contact Karthiyekan at +91 96779 29751 or shreekandhantraders1@gmail.com for prices.</p>
+          </noscript>
+        </div>
+
+        <div class="upcoming-strip">
+          <p>More construction materials coming soon (easy to expand in catalog):</p>
+          <div id="upcoming-chips" class="upcoming-chips"></div>
         </div>
       </div>
     </section>
 
-    <section id="contact" class="section">
+    <!-- Contact Section -->
+    <section id="contact" class="section section-sand">
       <div class="container">
-        <h2>Contact</h2>
-        <p>Email: <a href="mailto:contact@shreekandhantraders.example">contact@shreekandhantraders.example</a></p>
-        <p>Location: Your City, Country</p>
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Get In Touch</div>
+            <h2 class="section-title">Contact for Bulk Prices</h2>
+            <p class="section-subtitle">
+              Pricing varies by brand, quantity, and delivery location. Reach out directly to get the latest quote.
+            </p>
+          </div>
+        </div>
+        <div id="contact-grid" class="contact-grid"></div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p>&copy; 2026 shreekandhantraders. All rights reserved.</p>
+    <div class="container footer-inner">
+      <div>&copy; 2026 <strong>shreekandhantraders</strong>. All rights reserved.</div>
+      <div>UltraTech Cement &middot; Maha Cement &middot; Priya Cement</div>
     </div>
   </footer>
+
+  <!-- Bulk Quote Request Modal -->
+  <div id="quote-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quote-modal-title">
+    <div class="modal">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+      <h3 id="quote-modal-title">Request Bulk Price</h3>
+      <p class="modal-sub">Prices are disclosed on contact. Choose your brand and quantity to call or email directly.</p>
+      <div class="form-field">
+        <label for="quote-brand">Cement Brand</label>
+        <select id="quote-brand"></select>
+      </div>
+      <div class="form-field">
+        <label for="quote-qty">Estimated Quantity (Bags, min 50)</label>
+        <input id="quote-qty" type="number" min="50" step="10" value="50" />
+      </div>
+      <div class="form-field">
+        <label for="quote-name">Your Name (optional)</label>
+        <input id="quote-name" type="text" placeholder="Enter your name" />
+      </div>
+      <div class="form-actions">
+        <a id="quote-call" class="btn-primary" href="tel:+919677929751">Call for Price</a>
+        <a id="quote-mailto" class="btn-secondary" href="mailto:shreekandhantraders1@gmail.com">Email Enquiry</a>
+      </div>
+      <p class="modal-note">Test website preview &middot; GST invoicing is not activated yet.</p>
+    </div>
+  </div>
+
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
