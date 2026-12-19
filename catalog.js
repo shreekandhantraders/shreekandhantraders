@@ -1,8 +1,7 @@
 /**
  * shreekandhantraders — Dynamic Site Configuration & Product Catalog
- * Edit this file anytime to update contact info, enable GST invoicing,
- * adjust minimum orders, reveal prices, or add new material categories
- * (e.g., Steel / TMT Bars, Bricks, Sand & Aggregates, Plywood).
+ * Single source of truth: update contact info, slide images, prices,
+ * GST invoice status, categories, or add new material lines here.
  */
 window.SITE_CONFIG = {
   brandName: "shreekandhantraders",
@@ -10,56 +9,54 @@ window.SITE_CONFIG = {
   siteUrl: "https://shreekandhantraders.onrender.com/",
   isTestSite: true,
 
-  // Primary contact details
-  contactPerson: "Karthiyekan",
+  // ONLY verified contact details to display across the entire website
+  contactPerson: "Karthikeyan",
   contactPhone: "+91 96779 29751",
   contactEmail: "shreekandhantraders1@gmail.com",
 
-  // Bottom bar / Bulk Order Support details
-  bulkSupportPhone: "+91 98400 98400",
-  bulkSupportEmail: "shreekandhantraders@gmail.com",
-
-  // Hero promotion details
-  hero: {
-    eyebrow: "BULK WHOLESALE SUPPLY",
-    headlineTop: "SPECIAL",
-    headlineAccent: "BULK PRICING",
-    leadPrefix: "Buy",
-    leadHighlightOne: "50+ Bags",
-    leadMiddle: "of",
-    leadHighlightTwo: "Premium Cement",
-    leadSuffix: "at wholesale rates tailored to your order.",
-    priceLabel: "PRICE",
-    priceValue: "Contact for Price",
-    priceNote: "DISCLOSED ON CALL",
-    minOrderBadge: "MINIMUM ORDER: 50 BAGS",
-    sealTop: "BEST PRICE",
-    sealMain: "ON BULK",
-    sealBottom: "ORDERS",
-  },
-
-  // Feature flags (flip to true later when ready)
+  // Feature flags
   features: {
     gstInvoiceEnabled: false,
     gstInvoiceLabel: "GST Invoice",
-    gstInvoiceInactiveNote: "Coming Soon",
+    gstInvoiceInactiveNote: "Not Activated Yet",
   },
 
-  // Trust strip items under hero pricing
-  highlights: [
-    { icon: "truck", title: "Fast Delivery", subtitle: "Reliable Dispatch" },
-    { icon: "bag", title: "Fresh Stock", subtitle: "Always Ready" },
-    { icon: "shield", title: "100% Genuine", subtitle: "Authorized Brands" },
-    { icon: "headset", title: "Bulk Support", subtitle: "Direct Contact" },
+  // 4-page horizontal showcase template (in exact requested order 1 → 4)
+  slides: [
+    {
+      id: 1,
+      image: "assets/slide-1.png",
+      title: "A Strong Foundation Starts Here",
+      alt: "A Strong Foundation Starts Here — Premium Construction Materials for Residential, Commercial, and Infrastructure Work",
+    },
+    {
+      id: 2,
+      image: "assets/slide-2.jpg",
+      title: "Every Strong Foundation Starts Here",
+      alt: "Every Strong Foundation Starts Here — Trusted Building Materials for Every Project",
+    },
+    {
+      id: 3,
+      image: "assets/slide-3.png",
+      title: "Why Do Construction Professionals Choose Quality Materials?",
+      alt: "Why Do Construction Professionals Choose Quality Materials — Quality Sand, Bricks, and Dust",
+    },
+    {
+      id: 4,
+      image: "assets/slide-4.webp",
+      title: "Your Trusted Construction Material Supplier",
+      alt: "Your Trusted Construction Material Supplier — High-quality cement and building materials",
+    },
   ],
 
-  // Material categories (add more objects here later, e.g., steel, bricks, sand)
+  // Material categories (easy to extend with Steel, Bricks, Sand, etc.)
   categories: [
     { id: "all", label: "All Materials" },
     { id: "cement", label: "Cement" },
   ],
 
-  // Product catalog (add new materials here anytime)
+  // Cement brands catalog
+  // Set `pricePerBag` to a number (e.g., 350) anytime to auto-display both bag price & per-kg cost.
   materials: [
     {
       id: "priya-cement",
@@ -67,15 +64,15 @@ window.SITE_CONFIG = {
       name: "Priya Cement",
       shortLabel: "PRIYA CEMENT",
       grade: "PPC Cement",
+      bagWeightKg: 50,
       bagSize: "50 kg",
       minOrder: "50 Bags",
-      price: null, // Keep null to show "Contact for Price"
-      badgeStyle: "navy",
+      pricePerBag: null, // null → displays "Contact for Price"
       bagTheme: "priya",
+      image: null,
       description:
         "Durable Portland Pozzolana Cement suited for residential, plastering, and general masonry work.",
       available: true,
-      featured: true,
     },
     {
       id: "ultratech-cement",
@@ -83,15 +80,15 @@ window.SITE_CONFIG = {
       name: "UltraTech Cement",
       shortLabel: "ULTRATECH CEMENT",
       grade: "OPC / PPC",
+      bagWeightKg: 50,
       bagSize: "50 kg",
       minOrder: "50 Bags",
-      price: null, // Keep null to show "Contact for Price"
-      badgeStyle: "orange",
+      pricePerBag: null, // null → displays "Contact for Price"
       bagTheme: "ultratech",
+      image: "assets/ultratech-cement.jpg",
       description:
-        "Engineered high-strength cement trusted for structural concrete, foundations, slabs, and large projects.",
+        "Aditya Birla Cement — The Engineer's Choice. Trusted for structural concrete, slabs, foundations, and large projects.",
       available: true,
-      featured: true,
     },
     {
       id: "maha-cement",
@@ -99,23 +96,22 @@ window.SITE_CONFIG = {
       name: "Maha Cement",
       shortLabel: "MAHA CEMENT",
       grade: "PPC / OPC",
+      bagWeightKg: 50,
       bagSize: "50 kg",
       minOrder: "50 Bags",
-      price: null, // Keep null to show "Contact for Price"
-      badgeStyle: "navy",
+      pricePerBag: null, // null → displays "Contact for Price"
       bagTheme: "maha",
+      image: null,
       description:
         "Consistent setting and strong bonding performance for commercial builds, beams, and everyday construction.",
       available: true,
-      featured: true,
     },
   ],
 
-  // Preview placeholder for future expansion (visible in catalog roadmap strip)
   upcomingCategories: [
     "TMT Steel Bars",
     "Bricks & Blocks",
     "M-Sand & Aggregates",
-    "Construction Chemicals",
+    "Quality Dust",
   ],
 };

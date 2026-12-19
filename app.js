@@ -2,24 +2,15 @@
   const cfg = window.SITE_CONFIG;
   if (!cfg) return;
 
-  const ICONS = {
-    truck: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
-    bag: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><line x1="9" y1="13" x2="15" y2="13"/></svg>`,
-    shield: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
-    headset: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
-    phone: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.89.32 1.76.6 2.6a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.48-1.17a2 2 0 0 1 2.11-.45c.84.28 1.71.48 2.6.6A2 2 0 0 1 22 16.92z"/></svg>`,
-    mail: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
-    invoice: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>`,
-    cart: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
-  };
+  let activeSlide = 0;
+  let activeView = "home";
+  let activeCategory = "all";
+  let touchStartX = null;
 
   const BAG_SYMBOLS = {
     priya: "P",
-    ultratech: "UT",
     maha: "M",
   };
-
-  let activeCategory = "all";
 
   function sanitizePhoneHref(num) {
     return "tel:" + String(num).replace(/[^\d+]/g, "");
@@ -33,137 +24,120 @@
       .replace(/"/g, "&quot;");
   }
 
-  function renderBanner() {
-    const el = document.getElementById("test-banner");
-    if (!el) return;
-    if (!cfg.isTestSite) {
-      el.style.display = "none";
-      return;
+  function formatPriceInfo(material) {
+    if (typeof material.pricePerBag === "number" && material.pricePerBag > 0) {
+      const perKg = material.pricePerBag / (material.bagWeightKg || 50);
+      return {
+        bag: `₹${material.pricePerBag.toFixed(0)} / bag`,
+        perKg: `₹${perKg.toFixed(2)} / kg`,
+      };
     }
-    el.innerHTML =
-      "<strong>TEST WEBSITE PREVIEW</strong> — Prices disclosed on contact. GST invoicing is currently inactive.";
+    return {
+      bag: "Contact for Price",
+      perKg: "Contact for Price",
+    };
   }
 
-  function renderHero() {
-    const h = cfg.hero;
-    const set = (id, text) => {
-      const node = document.getElementById(id);
-      if (node) node.textContent = text;
-    };
+  /* ---------- View Router (home / brands / contact) ---------- */
+  function setView(viewName, updateHash = true) {
+    const valid = ["home", "brands", "contact"];
+    activeView = valid.includes(viewName) ? viewName : "home";
 
-    set("hero-eyebrow", h.eyebrow);
-    set("hero-title-top", h.headlineTop);
-    set("hero-title-accent", h.headlineAccent);
-    set("price-side-label", h.priceLabel);
-    set("price-main", h.priceValue);
-    set("price-sub", h.priceNote);
-    set("min-order-badge", h.minOrderBadge);
-    set("seal-top", h.sealTop);
-    set("seal-ribbon", h.sealMain);
-    set("seal-bottom", h.sealBottom);
+    document.body.classList.toggle("view-home", activeView === "home");
 
-    const lead = document.getElementById("hero-lead");
-    if (lead) {
-      lead.innerHTML = `${escapeHtml(h.leadPrefix)} <span class="highlight">${escapeHtml(h.leadHighlightOne)}</span> ${escapeHtml(h.leadMiddle)} <span class="highlight">${escapeHtml(h.leadHighlightTwo)}</span> ${escapeHtml(h.leadSuffix)}`;
+    document.querySelectorAll(".view-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === `view-${activeView}`);
+    });
+
+    document.querySelectorAll("[data-nav]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-nav") === activeView);
+    });
+
+    if (updateHash) {
+      const nextHash = `#${activeView}`;
+      if (window.location.hash !== nextHash) {
+        history.replaceState(null, "", nextHash);
+      }
     }
 
-    const highlightsEl = document.getElementById("hero-highlights");
-    if (highlightsEl) {
-      highlightsEl.innerHTML = cfg.highlights
+    if (activeView !== "home") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }
+
+  /* ---------- 4-Slide Horizontal Carousel ---------- */
+  function renderSlide() {
+    const slides = cfg.slides;
+    if (!slides || !slides.length) return;
+
+    const current = slides[activeSlide];
+    const backdrop = document.getElementById("slide-backdrop");
+    const img = document.getElementById("slide-image");
+    const counter = document.getElementById("slide-counter");
+    const dots = document.getElementById("slide-dots");
+
+    if (backdrop) {
+      backdrop.style.backgroundImage = `url("${current.image}")`;
+    }
+    if (img) {
+      img.src = current.image;
+      img.alt = current.alt;
+      img.style.animation = "none";
+      void img.offsetWidth;
+      img.style.animation = "slideFadeIn 0.28s ease";
+    }
+    if (counter) {
+      counter.textContent = `${activeSlide + 1} / ${slides.length}`;
+    }
+    if (dots) {
+      dots.innerHTML = slides
         .map(
-          (item) => `
-          <div class="highlight-item">
-            <div class="highlight-icon">${ICONS[item.icon] || ""}</div>
-            <strong>${escapeHtml(item.title)}</strong>
-            <span>${escapeHtml(item.subtitle)}</span>
-          </div>`
+          (s, idx) =>
+            `<button type="button" class="slide-dot ${idx === activeSlide ? "active" : ""}" data-slide-index="${idx}" aria-label="Go to page ${idx + 1}: ${escapeHtml(s.title)}"></button>`
         )
         .join("");
     }
-
-    // Cement bags showcase stage (center = UltraTech elevated)
-    const stage = document.getElementById("bags-stage");
-    if (stage) {
-      const featured = cfg.materials.filter((m) => m.featured).slice(0, 3);
-      stage.innerHTML = featured
-        .map((m, idx) => {
-          const isCenter = idx === 1;
-          const symbol = BAG_SYMBOLS[m.bagTheme] || m.name.charAt(0);
-          return `
-            <button type="button" class="bag-showcase ${isCenter ? "is-center" : ""}" data-open-quote="${escapeHtml(m.id)}" aria-label="Request quote for ${escapeHtml(m.name)}">
-              <div class="cement-bag theme-${escapeHtml(m.bagTheme)}">
-                <span class="bag-mark-top">BULK SUPPLY</span>
-                <div class="bag-emblem">${escapeHtml(symbol)}</div>
-                <div>
-                  <div class="bag-brand-title">${escapeHtml(m.name)}</div>
-                  <div class="bag-grade-line">${escapeHtml(m.grade)}</div>
-                </div>
-                <span class="bag-weight-pill">${escapeHtml(m.bagSize)}</span>
-              </div>
-              <span class="bag-label-pill ${escapeHtml(m.badgeStyle)}">${escapeHtml(m.shortLabel)}</span>
-            </button>`;
-        })
-        .join("");
-    }
   }
 
-  function renderPromoBar() {
-    const bar = document.getElementById("promo-bar-inner");
-    if (!bar) return;
-
-    const gstHtml = cfg.features.gstInvoiceEnabled
-      ? `<div class="promo-item">
-          <div class="promo-icon-circle">${ICONS.invoice}</div>
-          <div>
-            <small>Billing</small>
-            <strong>GST Invoice Provided</strong>
-          </div>
-        </div>`
-      : `<div class="promo-item is-inactive" title="Not active on this test website">
-          <div class="promo-icon-circle">${ICONS.invoice}</div>
-          <div>
-            <small>${escapeHtml(cfg.features.gstInvoiceLabel)}<span class="inactive-chip">${escapeHtml(cfg.features.gstInvoiceInactiveNote)}</span></small>
-            <strong>Not Activated Yet</strong>
-          </div>
-        </div>`;
-
-    bar.innerHTML = `
-      <a class="promo-item" href="${sanitizePhoneHref(cfg.bulkSupportPhone)}">
-        <div class="promo-icon-circle">${ICONS.phone}</div>
-        <div>
-          <small>Bulk Order Support</small>
-          <strong>${escapeHtml(cfg.bulkSupportPhone)}</strong>
-        </div>
-      </a>
-      <a class="promo-item" href="mailto:${escapeHtml(cfg.bulkSupportEmail)}">
-        <div class="promo-icon-circle">${ICONS.mail}</div>
-        <div>
-          <small>Email Enquiry</small>
-          <strong>${escapeHtml(cfg.bulkSupportEmail)}</strong>
-        </div>
-      </a>
-      ${gstHtml}
-      <button type="button" class="order-btn" data-open-quote="">
-        ${ICONS.cart}
-        <span class="order-btn-text">
-          <strong>ORDER NOW</strong>
-          <small>REQUEST BULK QUOTE</small>
-        </span>
-      </button>
-    `;
+  function stepSlide(delta) {
+    const total = cfg.slides.length;
+    activeSlide = (activeSlide + delta + total) % total;
+    renderSlide();
   }
 
+  /* ---------- Preload slides 2..4 for instant transitions ---------- */
+  function preloadSlides() {
+    cfg.slides.forEach((s, idx) => {
+      if (idx === 0) return;
+      const pre = new Image();
+      pre.src = s.image;
+    });
+  }
+
+  /* ---------- Cement Brands View ---------- */
   function renderCategories() {
     const tabs = document.getElementById("filter-tabs");
     if (!tabs) return;
     tabs.innerHTML = cfg.categories
       .map(
-        (cat) => `
-        <button type="button" class="filter-tab ${cat.id === activeCategory ? "active" : ""}" data-category="${escapeHtml(cat.id)}">
-          ${escapeHtml(cat.label)}
-        </button>`
+        (cat) =>
+          `<button type="button" class="filter-tab ${cat.id === activeCategory ? "active" : ""}" data-category="${escapeHtml(cat.id)}">${escapeHtml(cat.label)}</button>`
       )
       .join("");
+  }
+
+  function buildProductVisual(m) {
+    if (m.image) {
+      return `<img class="product-photo" src="${escapeHtml(m.image)}" alt="${escapeHtml(m.name)} ${escapeHtml(m.bagSize)}" />`;
+    }
+    const symbol = BAG_SYMBOLS[m.bagTheme] || m.name.charAt(0);
+    return `
+      <div class="mini-bag ${escapeHtml(m.bagTheme)}">
+        <span class="mini-bag-tag">BULK SUPPLY</span>
+        <div class="mini-bag-emblem">${escapeHtml(symbol)}</div>
+        <div class="mini-bag-name">${escapeHtml(m.name)}</div>
+        <span class="mini-bag-weight">${escapeHtml(m.bagSize)}</span>
+      </div>`;
   }
 
   function renderCatalog() {
@@ -177,10 +151,10 @@
 
     grid.innerHTML = items
       .map((m) => {
-        const priceDisplay = m.price ? `₹${m.price} / bag` : "Contact for Price";
+        const prices = formatPriceInfo(m);
         return `
           <article class="product-card">
-            <div class="product-card-top ${escapeHtml(m.bagTheme)}"></div>
+            <div class="product-visual">${buildProductVisual(m)}</div>
             <div class="product-card-body">
               <div class="product-card-header">
                 <h3>${escapeHtml(m.name)}</h3>
@@ -201,56 +175,69 @@
                   <strong>${escapeHtml(m.minOrder)}</strong>
                 </div>
               </div>
-              <div class="product-footer">
-                <div class="product-price">
-                  <small>Bulk Price</small>
-                  <strong>${escapeHtml(priceDisplay)}</strong>
+              <div class="price-breakdown">
+                <div class="price-cell">
+                  <small>Per kg Cost</small>
+                  <strong>${escapeHtml(prices.perKg)}</strong>
                 </div>
-                <button type="button" class="btn-card" data-open-quote="${escapeHtml(m.id)}">
-                  Get Price
-                </button>
+                <div class="price-cell">
+                  <small>${escapeHtml(m.bagSize)} Bag Price</small>
+                  <strong>${escapeHtml(prices.bag)}</strong>
+                </div>
               </div>
+              <button type="button" class="btn-card" data-open-quote="${escapeHtml(m.id)}">
+                Request Quote — ${escapeHtml(cfg.contactPhone)}
+              </button>
             </div>
           </article>`;
       })
       .join("");
 
-    const chipsEl = document.getElementById("upcoming-chips");
-    if (chipsEl) {
-      chipsEl.innerHTML = cfg.upcomingCategories
+    const chips = document.getElementById("upcoming-chips");
+    if (chips) {
+      chips.innerHTML = cfg.upcomingCategories
         .map((c) => `<span class="upcoming-chip">${escapeHtml(c)}</span>`)
         .join("");
     }
   }
 
+  /* ---------- Contact View (ONLY Verified User Details) ---------- */
   function renderContact() {
+    const heroPhone = document.getElementById("contact-hero-phone");
+    const heroCall = document.getElementById("contact-hero-call");
+    const heroMail = document.getElementById("contact-hero-mail");
+    if (heroPhone) heroPhone.textContent = cfg.contactPhone;
+    if (heroCall) heroCall.href = sanitizePhoneHref(cfg.contactPhone);
+    if (heroMail) heroMail.href = `mailto:${cfg.contactEmail}`;
+
     const grid = document.getElementById("contact-grid");
     if (!grid) return;
+
     grid.innerHTML = `
       <div class="contact-card">
         <small>Contact Person</small>
         <strong>${escapeHtml(cfg.contactPerson)}</strong>
-        <a href="${sanitizePhoneHref(cfg.contactPhone)}" style="margin-top:0.35rem;">${escapeHtml(cfg.contactPhone)}</a>
-        <p>Direct contact for pricing and order confirmation.</p>
+        <p>Direct contact for wholesale cement prices and order confirmation.</p>
       </div>
       <div class="contact-card">
-        <small>Primary Email</small>
+        <small>Contact Number</small>
+        <a href="${sanitizePhoneHref(cfg.contactPhone)}">${escapeHtml(cfg.contactPhone)}</a>
+        <p>Call directly for per-kg &amp; per-bag bulk rates.</p>
+      </div>
+      <div class="contact-card">
+        <small>Email ID</small>
         <a href="mailto:${escapeHtml(cfg.contactEmail)}">${escapeHtml(cfg.contactEmail)}</a>
-        <p>Reach out for enquiries and bulk quotations.</p>
-      </div>
-      <div class="contact-card">
-        <small>Bulk Order Support</small>
-        <a href="${sanitizePhoneHref(cfg.bulkSupportPhone)}">${escapeHtml(cfg.bulkSupportPhone)}</a>
-        <a href="mailto:${escapeHtml(cfg.bulkSupportEmail)}" style="font-size:0.9rem; margin-top:0.25rem;">${escapeHtml(cfg.bulkSupportEmail)}</a>
+        <p>Send bulk quantity requirements for quotation.</p>
       </div>
       <div class="contact-card is-disabled">
-        <small>GST Invoice</small>
-        <strong>${cfg.features.gstInvoiceEnabled ? "Provided" : "Not Activated Yet"}</strong>
-        <p>${cfg.features.gstInvoiceEnabled ? "GST billing available for bulk orders." : "Test website preview — invoicing feature will be enabled later."}</p>
+        <small>${escapeHtml(cfg.features.gstInvoiceLabel)}</small>
+        <strong>${cfg.features.gstInvoiceEnabled ? "Provided" : escapeHtml(cfg.features.gstInvoiceInactiveNote)}</strong>
+        <p>${cfg.features.gstInvoiceEnabled ? "GST billing available for bulk orders." : "Test website preview — invoicing feature is currently inactive."}</p>
       </div>
     `;
   }
 
+  /* ---------- Request Quote Modal ---------- */
   function populateModalOptions(selectedId) {
     const select = document.getElementById("quote-brand");
     if (!select) return;
@@ -266,8 +253,18 @@
     const select = document.getElementById("quote-brand");
     const qty = document.getElementById("quote-qty");
     const nameInput = document.getElementById("quote-name");
+    const previewPhone = document.getElementById("quote-preview-phone");
+    const previewMail = document.getElementById("quote-preview-mail");
     const mailBtn = document.getElementById("quote-mailto");
     const callBtn = document.getElementById("quote-call");
+
+    if (previewPhone) {
+      previewPhone.textContent = cfg.contactPhone;
+      previewPhone.href = sanitizePhoneHref(cfg.contactPhone);
+    }
+    if (previewMail) {
+      previewMail.textContent = cfg.contactEmail;
+    }
     if (!select || !qty || !mailBtn || !callBtn) return;
 
     const brand = cfg.materials.find((m) => m.id === select.value);
@@ -276,10 +273,11 @@
     const sender = nameInput && nameInput.value.trim() ? nameInput.value.trim() : "Customer";
 
     const subject = `Bulk Quote Request: ${brandName} (${bags} Bags)`;
-    const body = `Hello ${cfg.contactPerson},\n\nI would like to request the bulk price for ${brandName}.\nQuantity: ${bags} bags\nName: ${sender}\n\nPlease share pricing and delivery details.`;
+    const body = `Hello ${cfg.contactPerson},\n\nI would like to request the per-kg and per-bag price for ${brandName}.\nQuantity: ${bags} bags\nName: ${sender}\n\nPlease contact me with pricing and availability.`;
 
     mailBtn.href = `mailto:${cfg.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     callBtn.href = sanitizePhoneHref(cfg.contactPhone);
+    callBtn.textContent = `Call ${cfg.contactPhone}`;
   }
 
   function openQuoteModal(materialId) {
@@ -295,7 +293,35 @@
     if (backdrop) backdrop.classList.remove("open");
   }
 
+  /* ---------- Event Delegation ---------- */
   document.addEventListener("click", (e) => {
+    const navBtn = e.target.closest("[data-nav]");
+    if (navBtn) {
+      const target = navBtn.getAttribute("data-nav");
+      if (target === "home" && navBtn.hasAttribute("data-reset-slide")) {
+        activeSlide = 0;
+        renderSlide();
+      }
+      setView(target);
+      return;
+    }
+
+    if (e.target.closest("[data-slide-prev]")) {
+      stepSlide(-1);
+      return;
+    }
+    if (e.target.closest("[data-slide-next]")) {
+      stepSlide(1);
+      return;
+    }
+
+    const dotBtn = e.target.closest("[data-slide-index]");
+    if (dotBtn) {
+      activeSlide = Number(dotBtn.getAttribute("data-slide-index")) || 0;
+      renderSlide();
+      return;
+    }
+
     const catBtn = e.target.closest("[data-category]");
     if (catBtn) {
       activeCategory = catBtn.getAttribute("data-category");
@@ -322,14 +348,46 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeQuoteModal();
+    const modalOpen = document.getElementById("quote-modal")?.classList.contains("open");
+    if (e.key === "Escape" && modalOpen) {
+      closeQuoteModal();
+      return;
+    }
+    if (activeView === "home" && !modalOpen) {
+      if (e.key === "ArrowRight") stepSlide(1);
+      if (e.key === "ArrowLeft") stepSlide(-1);
+    }
   });
 
-  // Init
-  renderBanner();
-  renderHero();
-  renderPromoBar();
+  // Touch swipe support on slide stage
+  const stage = document.getElementById("carousel-view");
+  if (stage) {
+    stage.addEventListener(
+      "touchstart",
+      (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      },
+      { passive: true }
+    );
+    stage.addEventListener(
+      "touchend",
+      (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 45) stepSlide(dx < 0 ? 1 : -1);
+        touchStartX = null;
+      },
+      { passive: true }
+    );
+  }
+
+  // Handle initial hash route
+  const initialHash = window.location.hash.replace("#", "").toLowerCase();
+  renderSlide();
+  preloadSlides();
   renderCategories();
   renderCatalog();
   renderContact();
+  updateModalLinks();
+  setView(["home", "brands", "contact"].includes(initialHash) ? initialHash : "home", false);
 })();
