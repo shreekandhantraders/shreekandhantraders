@@ -26,24 +26,28 @@ window.SITE_CONFIG = {
     {
       id: 1,
       image: "assets/slide-1-wide.jpg",
+      bg: "linear-gradient(180deg, #e8f0f9 0%, #f5f7fa 62%, #d8dee6 100%)",
       title: "A Strong Foundation Starts Here",
       alt: "A Strong Foundation Starts Here — Premium Construction Materials for Residential, Commercial, and Infrastructure Work",
     },
     {
       id: 2,
       image: "assets/slide-2-wide.jpg",
+      bg: "linear-gradient(180deg, #efe6d7 0%, #f4ede1 65%, #e2d5c1 100%)",
       title: "Every Strong Foundation Starts Here",
       alt: "Every Strong Foundation Starts Here — Trusted Building Materials for Every Project",
     },
     {
       id: 3,
       image: "assets/slide-3-wide.jpg",
+      bg: "linear-gradient(180deg, #edf4fb 0%, #f7f9fc 62%, #dfe4ea 100%)",
       title: "Why Do Construction Professionals Choose Quality Materials?",
       alt: "Why Do Construction Professionals Choose Quality Materials — Quality Sand, Bricks, and Dust",
     },
     {
       id: 4,
       image: "assets/slide-4-wide.jpg",
+      bg: "linear-gradient(180deg, #d8e3ef 0%, #edf2f7 55%, #bcc6d3 100%)",
       title: "Your Trusted Construction Material Supplier",
       alt: "Your Trusted Construction Material Supplier — High-quality cement and building materials",
     },

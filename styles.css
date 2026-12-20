@@ -208,20 +208,42 @@ img {
   flex: 1;
   min-height: 0;
   width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  background: var(--cream);
+  background: linear-gradient(180deg, #e8f0f9 0%, #f5f7fa 62%, #d8dee6 100%);
+  transition: background 0.3s ease;
+}
+
+.slide-ambient {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) saturate(1.05);
+  opacity: 0.92;
+  transform: scale(1.08);
+  transition: background-image 0.3s ease;
+  z-index: 0;
 }
 
 .slide-image {
+  position: relative;
+  z-index: 1;
   display: block;
-  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   border: none;
   border-radius: 0;
   box-shadow: none;
   background: transparent;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3.5%, #000 96.5%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 3.5%, #000 96.5%, transparent 100%);
   animation: slideFadeIn 0.28s ease;
   user-select: none;
   -webkit-user-drag: none;
@@ -1027,8 +1049,13 @@ img {
   }
 
   .slide-image {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
     object-fit: contain;
-    background: var(--navy-deep);
+    background: transparent;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .slide-arrow {

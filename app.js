@@ -71,10 +71,18 @@
     if (!slides || !slides.length) return;
 
     const current = slides[activeSlide];
+    const stageEl = document.querySelector(".slides-stage");
+    const ambientEl = document.getElementById("slide-ambient");
     const img = document.getElementById("slide-image");
     const counter = document.getElementById("slide-counter");
     const dots = document.getElementById("slide-dots");
 
+    if (stageEl && current.bg) {
+      stageEl.style.background = current.bg;
+    }
+    if (ambientEl) {
+      ambientEl.style.backgroundImage = `url("${current.image}")`;
+    }
     if (img) {
       img.src = current.image;
       img.alt = current.alt;
