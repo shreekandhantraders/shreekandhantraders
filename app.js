@@ -2,14 +2,15 @@
   const cfg = window.SITE_CONFIG;
   if (!cfg) return;
 
-  let activeSlide = 0;
-  let activeView = "home";
+  const slides = cfg.slides || [];
+  const totalSlides = slides.length;
+  let trackIndex = 0; // 0..totalSlides (totalSlides = seamless clone of slide 0)
+  let autoTimer = null;
   let activeCategory = "all";
-  let touchStartX = null;
 
   const BAG_SYMBOLS = {
-    priya: "P",
-    maha: "M",
+    acc: "ACC",
+    ramco: "R",
   };
 
   function sanitizePhoneHref(num) {
@@ -38,87 +39,93 @@
     };
   }
 
-  /* ---------- View Router (home / brands / contact) ---------- */
-  function setView(viewName, updateHash = true) {
-    const valid = ["home", "brands", "contact"];
-    activeView = valid.includes(viewName) ? viewName : "home";
-
-    document.body.classList.toggle("view-home", activeView === "home");
-
-    document.querySelectorAll(".view-panel").forEach((panel) => {
-      panel.classList.toggle("active", panel.id === `view-${activeView}`);
-    });
-
-    document.querySelectorAll("[data-nav]").forEach((btn) => {
-      btn.classList.toggle("active", btn.getAttribute("data-nav") === activeView);
-    });
-
-    if (updateHash) {
-      const nextHash = `#${activeView}`;
-      if (window.location.hash !== nextHash) {
-        history.replaceState(null, "", nextHash);
-      }
-    }
-
-    if (activeView !== "home") {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-  }
-
-  /* ---------- 4-Slide Horizontal Carousel ---------- */
-  function renderSlide() {
-    const slides = cfg.slides;
-    if (!slides || !slides.length) return;
-
-    const current = slides[activeSlide];
-    const stageEl = document.querySelector(".slides-stage");
-    const ambientEl = document.getElementById("slide-ambient");
-    const img = document.getElementById("slide-image");
-    const counter = document.getElementById("slide-counter");
+  /* ---------- Autonomous Silky-Smooth Infinite Horizontal Carousel ---------- */
+  function buildCarousel() {
+    const track = document.getElementById("slide-track");
     const dots = document.getElementById("slide-dots");
+    if (!track || !totalSlides) return;
 
-    if (stageEl && current.bg) {
-      stageEl.style.background = current.bg;
-    }
-    if (ambientEl) {
-      ambientEl.style.backgroundImage = `url("${current.image}")`;
-    }
-    if (img) {
-      img.src = current.image;
-      img.alt = current.alt;
-      img.style.animation = "none";
-      void img.offsetWidth;
-      img.style.animation = "slideFadeIn 0.28s ease";
-    }
-    if (counter) {
-      counter.textContent = `${activeSlide + 1} / ${slides.length}`;
-    }
+    // Append a clone of slide 0 at the end so 4 → 1 slides smoothly rightward with zero jump
+    const renderList = [...slides, slides[0]];
+    track.innerHTML = renderList
+      .map(
+        (s, idx) => `
+          <div class="slide-item" aria-hidden="${idx === totalSlides ? "true" : "false"}">
+            <img class="slide-img" src="${escapeHtml(s.image)}" alt="${escapeHtml(s.alt)}" loading="${idx === 0 ? "eager" : "eager"}" />
+          </div>`
+      )
+      .join("");
+
     if (dots) {
       dots.innerHTML = slides
         .map(
           (s, idx) =>
-            `<button type="button" class="slide-dot ${idx === activeSlide ? "active" : ""}" data-slide-index="${idx}" aria-label="Go to page ${idx + 1}: ${escapeHtml(s.title)}"></button>`
+            `<button type="button" class="slide-dot ${idx === 0 ? "active" : ""}" data-slide-index="${idx}" aria-label="Go to slide ${idx + 1}: ${escapeHtml(s.title)}"></button>`
         )
         .join("");
     }
+
+    track.addEventListener("transitionend", () => {
+      if (trackIndex === totalSlides) {
+        track.classList.add("no-transition");
+        trackIndex = 0;
+        track.style.transform = "translate3d(0%, 0, 0)";
+        void track.offsetWidth;
+        track.classList.remove("no-transition");
+      }
+    });
+
+    updateSlideIndicators(0);
+    startAutoSlide();
   }
 
-  function stepSlide(delta) {
-    const total = cfg.slides.length;
-    activeSlide = (activeSlide + delta + total) % total;
-    renderSlide();
-  }
-
-  /* ---------- Preload slides 2..4 for instant transitions ---------- */
-  function preloadSlides() {
-    cfg.slides.forEach((s, idx) => {
-      if (idx === 0) return;
-      const pre = new Image();
-      pre.src = s.image;
+  function updateSlideIndicators(realIdx) {
+    const counter = document.getElementById("slide-counter");
+    if (counter) {
+      counter.textContent = `${realIdx + 1} / ${totalSlides}`;
+    }
+    document.querySelectorAll(".slide-dot").forEach((dot, idx) => {
+      dot.classList.toggle("active", idx === realIdx);
     });
   }
 
-  /* ---------- Cement Brands View ---------- */
+  function slideTo(nextTrackIdx) {
+    const track = document.getElementById("slide-track");
+    if (!track || !totalSlides) return;
+    track.classList.remove("no-transition");
+    trackIndex = nextTrackIdx;
+    track.style.transform = `translate3d(-${trackIndex * 100}%, 0, 0)`;
+    updateSlideIndicators(trackIndex % totalSlides);
+  }
+
+  function advanceSlide() {
+    if (trackIndex >= totalSlides) {
+      const track = document.getElementById("slide-track");
+      if (track) {
+        track.classList.add("no-transition");
+        trackIndex = 0;
+        track.style.transform = "translate3d(0%, 0, 0)";
+        void track.offsetWidth;
+        track.classList.remove("no-transition");
+      }
+    }
+    slideTo(trackIndex + 1);
+  }
+
+  function startAutoSlide() {
+    stopAutoSlide();
+    const interval = Math.max(1800, Number(cfg.carouselIntervalMs) || 2400);
+    autoTimer = window.setInterval(advanceSlide, interval);
+  }
+
+  function stopAutoSlide() {
+    if (autoTimer) {
+      window.clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  }
+
+  /* ---------- Cement Brands Catalog ---------- */
   function renderCategories() {
     const tabs = document.getElementById("filter-tabs");
     if (!tabs) return;
@@ -189,9 +196,6 @@
                   <strong>${escapeHtml(prices.bag)}</strong>
                 </div>
               </div>
-              <button type="button" class="btn-card" data-open-quote="${escapeHtml(m.id)}">
-                Request Quote — ${escapeHtml(cfg.contactPhone)}
-              </button>
             </div>
           </article>`;
       })
@@ -205,12 +209,18 @@
     }
   }
 
-  /* ---------- Contact View (ONLY Verified User Details) ---------- */
+  /* ---------- Contact & Inline Request Quote ---------- */
   function renderContact() {
+    const heroName = document.getElementById("contact-hero-name");
     const heroPhone = document.getElementById("contact-hero-phone");
     const heroCall = document.getElementById("contact-hero-call");
     const heroMail = document.getElementById("contact-hero-mail");
-    if (heroPhone) heroPhone.textContent = cfg.contactPhone;
+
+    if (heroName) heroName.textContent = cfg.contactPerson;
+    if (heroPhone) {
+      heroPhone.textContent = cfg.contactPhone;
+      heroPhone.href = sanitizePhoneHref(cfg.contactPhone);
+    }
     if (heroCall) heroCall.href = sanitizePhoneHref(cfg.contactPhone);
     if (heroMail) heroMail.href = `mailto:${cfg.contactEmail}`;
 
@@ -218,16 +228,6 @@
     if (!grid) return;
 
     grid.innerHTML = `
-      <div class="contact-card">
-        <small>Contact Person</small>
-        <strong>${escapeHtml(cfg.contactPerson)}</strong>
-        <p>Direct contact for wholesale cement prices and order confirmation.</p>
-      </div>
-      <div class="contact-card">
-        <small>Contact Number</small>
-        <a href="${sanitizePhoneHref(cfg.contactPhone)}">${escapeHtml(cfg.contactPhone)}</a>
-        <p>Call directly for per-kg &amp; per-bag bulk rates.</p>
-      </div>
       <div class="contact-card">
         <small>Email ID</small>
         <a href="mailto:${escapeHtml(cfg.contactEmail)}">${escapeHtml(cfg.contactEmail)}</a>
@@ -241,24 +241,23 @@
     `;
   }
 
-  /* ---------- Request Quote Modal ---------- */
-  function populateModalOptions(selectedId) {
+  function populateQuoteOptions() {
     const select = document.getElementById("quote-brand");
     if (!select) return;
     select.innerHTML = cfg.materials
       .map(
-        (m) =>
-          `<option value="${escapeHtml(m.id)}" ${m.id === selectedId ? "selected" : ""}>${escapeHtml(m.name)} (${escapeHtml(m.bagSize)})</option>`
+        (m, idx) =>
+          `<option value="${escapeHtml(m.id)}" ${idx === 1 ? "selected" : ""}>${escapeHtml(m.name)} (${escapeHtml(m.bagSize)})</option>`
       )
       .join("");
   }
 
-  function updateModalLinks() {
+  function updateQuoteLinks() {
     const select = document.getElementById("quote-brand");
     const qty = document.getElementById("quote-qty");
     const nameInput = document.getElementById("quote-name");
     const previewPhone = document.getElementById("quote-preview-phone");
-    const previewMail = document.getElementById("quote-preview-mail");
+    const previewPerson = document.getElementById("quote-preview-person");
     const mailBtn = document.getElementById("quote-mailto");
     const callBtn = document.getElementById("quote-call");
 
@@ -266,8 +265,8 @@
       previewPhone.textContent = cfg.contactPhone;
       previewPhone.href = sanitizePhoneHref(cfg.contactPhone);
     }
-    if (previewMail) {
-      previewMail.textContent = cfg.contactEmail;
+    if (previewPerson) {
+      previewPerson.textContent = `${cfg.contactPerson} · ${cfg.contactEmail}`;
     }
     if (!select || !qty || !mailBtn || !callBtn) return;
 
@@ -284,45 +283,35 @@
     callBtn.textContent = `Call ${cfg.contactPhone}`;
   }
 
-  function openQuoteModal(materialId) {
-    const backdrop = document.getElementById("quote-modal");
-    if (!backdrop) return;
-    populateModalOptions(materialId || (cfg.materials[1] && cfg.materials[1].id));
-    updateModalLinks();
-    backdrop.classList.add("open");
-  }
+  /* ---------- Scroll-Spy Active Nav Highlight ---------- */
+  function setupScrollSpy() {
+    const sections = ["home", "brands", "contact"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    if (!sections.length || !("IntersectionObserver" in window)) return;
 
-  function closeQuoteModal() {
-    const backdrop = document.getElementById("quote-modal");
-    if (backdrop) backdrop.classList.remove("open");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          document.querySelectorAll(".nav-btn[data-section]").forEach((link) => {
+            link.classList.toggle("active", link.getAttribute("data-section") === id);
+          });
+        });
+      },
+      { threshold: 0.35 }
+    );
+    sections.forEach((sec) => observer.observe(sec));
   }
 
   /* ---------- Event Delegation ---------- */
   document.addEventListener("click", (e) => {
-    const navBtn = e.target.closest("[data-nav]");
-    if (navBtn) {
-      const target = navBtn.getAttribute("data-nav");
-      if (target === "home" && navBtn.hasAttribute("data-reset-slide")) {
-        activeSlide = 0;
-        renderSlide();
-      }
-      setView(target);
-      return;
-    }
-
-    if (e.target.closest("[data-slide-prev]")) {
-      stepSlide(-1);
-      return;
-    }
-    if (e.target.closest("[data-slide-next]")) {
-      stepSlide(1);
-      return;
-    }
-
     const dotBtn = e.target.closest("[data-slide-index]");
     if (dotBtn) {
-      activeSlide = Number(dotBtn.getAttribute("data-slide-index")) || 0;
-      renderSlide();
+      const idx = Number(dotBtn.getAttribute("data-slide-index")) || 0;
+      slideTo(idx);
+      startAutoSlide();
       return;
     }
 
@@ -331,67 +320,26 @@
       activeCategory = catBtn.getAttribute("data-category");
       renderCategories();
       renderCatalog();
-      return;
-    }
-
-    const quoteBtn = e.target.closest("[data-open-quote]");
-    if (quoteBtn) {
-      openQuoteModal(quoteBtn.getAttribute("data-open-quote"));
-      return;
-    }
-
-    if (e.target.id === "quote-modal" || e.target.closest("[data-close-modal]")) {
-      closeQuoteModal();
     }
   });
 
   document.addEventListener("input", (e) => {
     if (["quote-brand", "quote-qty", "quote-name"].includes(e.target.id)) {
-      updateModalLinks();
+      updateQuoteLinks();
     }
   });
 
-  document.addEventListener("keydown", (e) => {
-    const modalOpen = document.getElementById("quote-modal")?.classList.contains("open");
-    if (e.key === "Escape" && modalOpen) {
-      closeQuoteModal();
-      return;
-    }
-    if (activeView === "home" && !modalOpen) {
-      if (e.key === "ArrowRight") stepSlide(1);
-      if (e.key === "ArrowLeft") stepSlide(-1);
-    }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAutoSlide();
+    else startAutoSlide();
   });
 
-  // Touch swipe support on slide stage
-  const stage = document.getElementById("carousel-view");
-  if (stage) {
-    stage.addEventListener(
-      "touchstart",
-      (e) => {
-        touchStartX = e.changedTouches[0].clientX;
-      },
-      { passive: true }
-    );
-    stage.addEventListener(
-      "touchend",
-      (e) => {
-        if (touchStartX === null) return;
-        const dx = e.changedTouches[0].clientX - touchStartX;
-        if (Math.abs(dx) > 45) stepSlide(dx < 0 ? 1 : -1);
-        touchStartX = null;
-      },
-      { passive: true }
-    );
-  }
-
-  // Handle initial hash route
-  const initialHash = window.location.hash.replace("#", "").toLowerCase();
-  renderSlide();
-  preloadSlides();
+  // Init
+  buildCarousel();
   renderCategories();
   renderCatalog();
   renderContact();
-  updateModalLinks();
-  setView(["home", "brands", "contact"].includes(initialHash) ? initialHash : "home", false);
+  populateQuoteOptions();
+  updateQuoteLinks();
+  setupScrollSpy();
 })();

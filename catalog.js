@@ -1,17 +1,17 @@
 /**
- * shreekandhantraders — Dynamic Site Configuration & Product Catalog
- * Single source of truth: update contact info, slide images, prices,
- * GST invoice status, categories, or add new material lines here.
+ * Shree Kandhan Traders (shreekandhantraders) — Dynamic Site Configuration & Catalog
+ * Single source of truth: update contact details, prices, GST toggle,
+ * auto-slide banners, categories, or add new material lines here.
  */
 window.SITE_CONFIG = {
   officialName: "Shree Kandhan Traders",
   brandName: "shreekandhantraders",
   brandTagline: "WHOLESALE CONSTRUCTION MATERIALS",
-  cityRegion: "", // Add your city/state here anytime (e.g., "Chennai, Tamil Nadu")
+  cityRegion: "",
   siteUrl: "https://shreekandhantraders.onrender.com/",
   isTestSite: true,
 
-  // ONLY verified contact details to display across the entire website
+  // ONLY verified contact details displayed across the entire website
   contactPerson: "Karthikeyan",
   contactPhone: "+91 96779 29751",
   contactEmail: "shreekandhantraders1@gmail.com",
@@ -23,33 +23,30 @@ window.SITE_CONFIG = {
     gstInvoiceInactiveNote: "Not Activated Yet",
   },
 
-  // 4-page full-bleed 16:9 landscape template (exact order 1 → 4)
+  // Autonomous smooth-sliding panoramic showcase (2.4s interval, seamless infinite glide)
+  carouselIntervalMs: 2400,
   slides: [
     {
       id: 1,
-      image: "assets/slide-1-wide.jpg",
-      bg: "linear-gradient(180deg, #e8f0f9 0%, #f5f7fa 62%, #d8dee6 100%)",
+      image: "assets/slide-1-panoramic.jpg",
       title: "A Strong Foundation Starts Here",
       alt: "A Strong Foundation Starts Here — Premium Construction Materials for Residential, Commercial, and Infrastructure Work",
     },
     {
       id: 2,
-      image: "assets/slide-2-wide.jpg",
-      bg: "linear-gradient(180deg, #efe6d7 0%, #f4ede1 65%, #e2d5c1 100%)",
+      image: "assets/slide-2-panoramic.jpg",
       title: "Every Strong Foundation Starts Here",
       alt: "Every Strong Foundation Starts Here — Trusted Building Materials for Every Project",
     },
     {
       id: 3,
-      image: "assets/slide-3-wide.jpg",
-      bg: "linear-gradient(180deg, #edf4fb 0%, #f7f9fc 62%, #dfe4ea 100%)",
+      image: "assets/slide-3-panoramic.jpg",
       title: "Why Do Construction Professionals Choose Quality Materials?",
       alt: "Why Do Construction Professionals Choose Quality Materials — Quality Sand, Bricks, and Dust",
     },
     {
       id: 4,
-      image: "assets/slide-4-wide.jpg",
-      bg: "linear-gradient(180deg, #d8e3ef 0%, #edf2f7 55%, #bcc6d3 100%)",
+      image: "assets/slide-4-panoramic.jpg",
       title: "Your Trusted Construction Material Supplier",
       alt: "Your Trusted Construction Material Supplier — High-quality cement and building materials",
     },
@@ -61,23 +58,23 @@ window.SITE_CONFIG = {
     { id: "cement", label: "Cement" },
   ],
 
-  // Cement brands catalog
+  // Cement brands catalog (ACC Cement, UltraTech Cement, Ramco Cements)
   // Set `pricePerBag` to a number (e.g., 350) anytime to auto-display both bag price & per-kg cost.
   materials: [
     {
-      id: "priya-cement",
+      id: "acc-cement",
       category: "cement",
-      name: "Priya Cement",
-      shortLabel: "PRIYA CEMENT",
-      grade: "PPC Cement",
+      name: "ACC Cement",
+      shortLabel: "ACC CEMENT",
+      grade: "PPC / OPC",
       bagWeightKg: 50,
       bagSize: "50 kg",
       minOrder: "50 Bags",
       pricePerBag: null, // null → displays "Contact for Price"
-      bagTheme: "priya",
+      bagTheme: "acc",
       image: null,
       description:
-        "Durable Portland Pozzolana Cement suited for residential, plastering, and general masonry work.",
+        "Trusted ACC Limited cement engineered for superior durability, smooth finish, and dependable structural strength.",
       available: true,
     },
     {
@@ -97,19 +94,19 @@ window.SITE_CONFIG = {
       available: true,
     },
     {
-      id: "maha-cement",
+      id: "ramco-cements",
       category: "cement",
-      name: "Maha Cement",
-      shortLabel: "MAHA CEMENT",
+      name: "Ramco Cements",
+      shortLabel: "RAMCO CEMENTS",
       grade: "PPC / OPC",
       bagWeightKg: 50,
       bagSize: "50 kg",
       minOrder: "50 Bags",
       pricePerBag: null, // null → displays "Contact for Price"
-      bagTheme: "maha",
+      bagTheme: "ramco",
       image: null,
       description:
-        "Consistent setting and strong bonding performance for commercial builds, beams, and everyday construction.",
+        "The Ramco Cements Limited — high-consistency cement ideal for residential builds, beams, plastering, and commercial projects.",
       available: true,
     },
   ],
