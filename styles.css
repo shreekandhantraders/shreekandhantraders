@@ -192,9 +192,10 @@ img {
   display: block;
 }
 
-/* ---------- VIEW 1: 4-Slide Fullscreen Showcase (No Scrolling) ---------- */
+/* ---------- VIEW 1: Full-Bleed 16:9 Landscape Carousel (No Card Frame) ---------- */
 .carousel-view {
-  position: relative;
+  display: flex;
+  flex-direction: column;
   height: calc(100vh - var(--header-h));
   height: calc(100dvh - var(--header-h));
   width: 100%;
@@ -202,52 +203,25 @@ img {
   background: var(--navy-deep);
 }
 
-.slide-backdrop {
-  position: absolute;
-  inset: -24px;
-  background-size: cover;
-  background-position: center;
-  filter: blur(26px) brightness(0.68) saturate(1.1);
-  transform: scale(1.06);
-  transition: background-image 0.35s ease;
-  z-index: 0;
-}
-
-.slide-scrim {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center, rgba(10, 22, 44, 0.12) 0%, rgba(10, 22, 44, 0.55) 100%);
-  z-index: 1;
-}
-
 .slides-stage {
   position: relative;
-  z-index: 2;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.15rem 4.75rem 3.85rem;
-}
-
-.slide-frame {
-  height: 100%;
-  max-width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow: hidden;
+  background: var(--cream);
 }
 
 .slide-image {
-  max-height: 100%;
-  max-width: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 14px;
-  box-shadow: var(--shadow-lg);
-  background: var(--white);
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
   animation: slideFadeIn 0.28s ease;
   user-select: none;
   -webkit-user-drag: none;
@@ -255,66 +229,80 @@ img {
 
 @keyframes slideFadeIn {
   from {
-    opacity: 0.4;
-    transform: scale(0.985);
+    opacity: 0.45;
   }
   to {
     opacity: 1;
-    transform: scale(1);
   }
 }
 
-/* Left & Right Navigation Arrows */
+/* Sleek Edge Arrows */
 .slide-arrow {
   position: absolute;
   top: 50%;
-  transform: translateY(-56%);
+  transform: translateY(-50%);
   z-index: 4;
-  width: 54px;
-  height: 54px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  background: rgba(15, 31, 61, 0.86);
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  background: rgba(15, 31, 61, 0.68);
+  backdrop-filter: blur(4px);
   color: var(--white);
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 18px rgba(10, 22, 44, 0.24);
   transition: background 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
 }
 
 .slide-arrow:hover {
   background: var(--orange);
   border-color: var(--white);
-  transform: translateY(-56%) scale(1.06);
+  transform: translateY(-50%) scale(1.07);
 }
 
 .slide-arrow.prev {
-  left: 1.25rem;
+  left: 1rem;
 }
 
 .slide-arrow.next {
-  right: 1.25rem;
+  right: 1rem;
 }
 
-/* Bottom Controls Pill (Counter + Dots + Quick Next Hint) */
+/* Full-width Sleek Bottom Control Strip (Never overlaps slide artwork/text) */
 .slide-controls {
-  position: absolute;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 4;
+  height: 42px;
+  flex-shrink: 0;
+  width: 100%;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.85rem;
-  background: rgba(10, 22, 44, 0.84);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  padding: 0.48rem 1.05rem;
-  border-radius: var(--radius-pill);
+  background: var(--navy-deep);
+  border-top: 2px solid var(--orange);
+  padding: 0 1rem;
   color: var(--white);
-  box-shadow: var(--shadow-md);
   white-space: nowrap;
+}
+
+.strip-arrow {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: var(--white);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.strip-arrow:hover {
+  background: var(--orange);
 }
 
 .slide-counter {
@@ -331,8 +319,8 @@ img {
 }
 
 .slide-dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   border: none;
   background: rgba(255, 255, 255, 0.35);
@@ -341,7 +329,7 @@ img {
 }
 
 .slide-dot.active {
-  width: 26px;
+  width: 24px;
   border-radius: 999px;
   background: var(--orange);
 }
@@ -353,7 +341,7 @@ img {
   padding-left: 0.85rem;
   color: var(--white);
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
   transition: color 0.15s ease;
@@ -1035,20 +1023,25 @@ img {
   }
 
   .slides-stage {
-    padding: 0.85rem 3.2rem 4rem;
+    padding: 0;
+  }
+
+  .slide-image {
+    object-fit: contain;
+    background: var(--navy-deep);
   }
 
   .slide-arrow {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
 
   .slide-arrow.prev {
-    left: 0.5rem;
+    left: 0.45rem;
   }
 
   .slide-arrow.next {
-    right: 0.5rem;
+    right: 0.45rem;
   }
 
   .contact-grid,
@@ -1076,6 +1069,6 @@ img {
   }
 
   .slides-stage {
-    padding: 0.75rem 0.65rem 4rem;
+    padding: 0;
   }
 }

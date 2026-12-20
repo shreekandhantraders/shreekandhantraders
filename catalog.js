@@ -21,29 +21,29 @@ window.SITE_CONFIG = {
     gstInvoiceInactiveNote: "Not Activated Yet",
   },
 
-  // 4-page horizontal showcase template (in exact requested order 1 → 4)
+  // 4-page full-bleed 16:9 landscape template (exact order 1 → 4)
   slides: [
     {
       id: 1,
-      image: "assets/slide-1.png",
+      image: "assets/slide-1-wide.jpg",
       title: "A Strong Foundation Starts Here",
       alt: "A Strong Foundation Starts Here — Premium Construction Materials for Residential, Commercial, and Infrastructure Work",
     },
     {
       id: 2,
-      image: "assets/slide-2.jpg",
+      image: "assets/slide-2-wide.jpg",
       title: "Every Strong Foundation Starts Here",
       alt: "Every Strong Foundation Starts Here — Trusted Building Materials for Every Project",
     },
     {
       id: 3,
-      image: "assets/slide-3.png",
+      image: "assets/slide-3-wide.jpg",
       title: "Why Do Construction Professionals Choose Quality Materials?",
       alt: "Why Do Construction Professionals Choose Quality Materials — Quality Sand, Bricks, and Dust",
     },
     {
       id: 4,
-      image: "assets/slide-4.webp",
+      image: "assets/slide-4-wide.jpg",
       title: "Your Trusted Construction Material Supplier",
       alt: "Your Trusted Construction Material Supplier — High-quality cement and building materials",
     },

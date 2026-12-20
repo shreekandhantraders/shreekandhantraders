@@ -65,30 +65,25 @@
     <!-- VIEW 1: 4-Image Non-Scrolling Template Carousel -->
     <section id="view-home" class="view-panel active" aria-label="shreekandhantraders Showcase">
       <div id="carousel-view" class="carousel-view">
-        <div id="slide-backdrop" class="slide-backdrop" aria-hidden="true"></div>
-        <div class="slide-scrim" aria-hidden="true"></div>
-
-        <button type="button" class="slide-arrow prev" data-slide-prev aria-label="Previous page">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-        </button>
-
         <div class="slides-stage">
-          <div class="slide-frame">
-            <img id="slide-image" class="slide-image" src="assets/slide-1.png" alt="A Strong Foundation Starts Here" />
-          </div>
+          <button type="button" class="slide-arrow prev" data-slide-prev aria-label="Previous page">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <img id="slide-image" class="slide-image" src="assets/slide-1-wide.jpg" alt="A Strong Foundation Starts Here" />
+          <button type="button" class="slide-arrow next" data-slide-next aria-label="Next page">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
         </div>
 
-        <button type="button" class="slide-arrow next" data-slide-next aria-label="Next page">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-        </button>
-
         <div class="slide-controls" role="region" aria-label="Page navigation">
+          <button type="button" class="strip-arrow" data-slide-prev aria-label="Previous page">&lsaquo;</button>
           <span id="slide-counter" class="slide-counter">1 / 4</span>
           <div id="slide-dots" class="slide-dots"></div>
+          <button type="button" class="strip-arrow" data-slide-next aria-label="Next page">&rsaquo;</button>
           <button type="button" class="slide-quick-link" data-nav="brands">View Cement Brands &rarr;</button>
         </div>
       </div>
