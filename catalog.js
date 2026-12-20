@@ -4,8 +4,10 @@
  * GST invoice status, categories, or add new material lines here.
  */
 window.SITE_CONFIG = {
+  officialName: "Shree Kandhan Traders",
   brandName: "shreekandhantraders",
   brandTagline: "WHOLESALE CONSTRUCTION MATERIALS",
+  cityRegion: "", // Add your city/state here anytime (e.g., "Chennai, Tamil Nadu")
   siteUrl: "https://shreekandhantraders.onrender.com/",
   isTestSite: true,
 
